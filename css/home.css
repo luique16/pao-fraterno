@@ -111,6 +111,31 @@
   border-radius: 999px;
   background: var(--cor-bordo);
 }
+.carrossel__pausa {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 24px);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--cor-marrom);
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 7px 12px;
+  box-shadow: var(--sombra);
+  transition: background var(--transicao);
+}
+.carrossel__pausa:hover {
+  background: var(--cor-branco);
+}
+.carrossel__pausa-icone {
+  font-size: 0.625rem;
+  line-height: 1;
+}
 
 /* ---------- Faixa de impacto ---------- */
 .impacto {
@@ -281,10 +306,6 @@
 .aviso__seta {
   flex-shrink: 0;
   color: var(--cor-bordo);
-  transition: transform var(--transicao);
-}
-.aviso.is-aberto .aviso__seta {
-  transform: rotate(180deg);
 }
 .aviso__corpo {
   display: grid;
@@ -452,6 +473,15 @@
   color: var(--cor-texto-suave);
   font-size: 0.875rem;
 }
+.itens-legenda {
+  color: var(--cor-texto-suave);
+  font-size: 0.9375rem;
+  line-height: 2;
+  margin: 0 0 24px;
+}
+.itens-legenda .badge-urgencia {
+  vertical-align: middle;
+}
 .filtros {
   display: flex;
   flex-wrap: wrap;
@@ -562,25 +592,31 @@
   border-color: var(--cor-bordo);
   background: rgba(158, 27, 34, 0.04);
 }
+.horario__topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin-bottom: 6px;
+}
 .horario__periodo {
+  flex-shrink: 0;
   font-size: 0.8125rem;
   font-weight: 700;
   color: var(--cor-bordo);
-  margin-bottom: 2px;
+  background: var(--cor-creme);
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  padding: 3px 12px;
+  white-space: nowrap;
 }
 .horario__titulo {
   font-weight: 700;
   color: var(--cor-marrom-escuro);
-  margin-bottom: 8px;
-}
-.horario__rotulo {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--cor-texto-suave);
-  text-transform: uppercase;
 }
 .horario__descricao {
+  display: block;
   font-size: 0.875rem;
   color: var(--cor-texto-suave);
 }

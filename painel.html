@@ -23,20 +23,20 @@
         <span>PÃO FRATERNO</span>
       </a>
 
+      <span class="nav-secao">Área da equipe</span>
+
       <button class="nav-toggle" type="button" aria-expanded="false"
               aria-controls="nav-menu" aria-label="Abrir menu">
         <span></span><span></span><span></span>
       </button>
 
       <nav id="nav-menu" class="nav-menu" aria-label="Navegação principal">
-        <a class="nav-menu__link" href="index.html#inicio">Início</a>
-        <a class="nav-menu__link" href="index.html#ajude-doando">Ajude doando</a>
-        <a class="nav-menu__link" href="index.html#seja-voluntario">Seja voluntário</a>
-        <a class="nav-menu__link" href="index.html#quem-somos">Quem somos</a>
+        <a class="nav-menu__link" href="index.html">Ver site</a>
+        <a class="nav-menu__link nav-menu__link--mobile sair" href="#" data-sair>Sair</a>
       </nav>
 
       <div class="nav-acoes">
-        <a class="sair" id="btn-sair" href="#">Sair</a>
+        <a class="sair" id="btn-sair" href="#" data-sair>Sair</a>
       </div>
     </div>
   </header>
@@ -52,11 +52,11 @@
       <div class="abas" role="tablist" aria-label="Seções do painel">
         <button class="aba is-ativa" type="button" role="tab"
                 aria-selected="true" data-aba="secao-avisos">
-          Gerenciador de avisos
+          Gerenciar avisos
         </button>
         <button class="aba" type="button" role="tab"
                 aria-selected="false" data-aba="secao-itens">
-          Gerenciador de itens p/ arrecadação
+          Gerenciar itens da lista
         </button>
       </div>
 
@@ -115,15 +115,19 @@
       <form id="form-aviso" novalidate>
         <div class="campo">
           <label for="aviso-titulo">Título</label>
-          <input type="text" id="aviso-titulo" placeholder="Ex.: Montagem de kits na sexta" required />
+          <input type="text" id="aviso-titulo" placeholder="Ex.: Montagem de kits na sexta"
+                 required aria-describedby="aviso-titulo-erro" />
+          <p class="campo__erro" id="aviso-titulo-erro" role="alert" hidden></p>
         </div>
         <div class="campo">
           <label for="aviso-data">Data</label>
-          <input type="text" id="aviso-data" placeholder="Ex.: Esta semana" />
+          <input type="text" id="aviso-data" placeholder="dd/mm/aaaa" />
         </div>
         <div class="campo">
           <label for="aviso-conteudo">Conteúdo</label>
-          <textarea id="aviso-conteudo" rows="4" placeholder="Escreva o aviso…" required></textarea>
+          <textarea id="aviso-conteudo" rows="4" placeholder="Escreva o aviso…"
+                    required aria-describedby="aviso-conteudo-erro"></textarea>
+          <p class="campo__erro" id="aviso-conteudo-erro" role="alert" hidden></p>
         </div>
         <div class="modal__acoes">
           <button class="btn btn--secundario btn--pilula" type="button" data-fechar-modal>Cancelar</button>
@@ -145,7 +149,9 @@
       <form id="form-item" novalidate>
         <div class="campo">
           <label for="item-nome">Nome do item</label>
-          <input type="text" id="item-nome" placeholder="Ex.: Macarrão" required />
+          <input type="text" id="item-nome" placeholder="Ex.: Macarrão"
+                 required aria-describedby="item-nome-erro" />
+          <p class="campo__erro" id="item-nome-erro" role="alert" hidden></p>
         </div>
         <div class="campo">
           <label for="item-categoria">Categoria</label>
@@ -153,22 +159,65 @@
             <option value="Alimentos">Alimentos</option>
             <option value="Higiene">Higiene</option>
             <option value="Roupas">Roupas</option>
-            <option value="Insumos">Insumos</option>
+            <option value="Embalagens e materiais">Embalagens e materiais</option>
           </select>
         </div>
         <div class="campo">
           <label for="item-urgencia">Urgência</label>
-          <select id="item-urgencia">
+          <select id="item-urgencia" aria-describedby="item-urgencia-ajuda">
             <option value="urgente">Urgente</option>
             <option value="necessario" selected>Necessário</option>
             <option value="suficiente">Suficiente</option>
           </select>
+          <p class="campo__ajuda" id="item-urgencia-ajuda"></p>
         </div>
         <div class="modal__acoes">
           <button class="btn btn--secundario btn--pilula" type="button" data-fechar-modal>Cancelar</button>
           <button class="btn btn--primario btn--pilula" type="submit">Salvar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+
+  <!-- ===================== MODAL: CONFIRMAR EXCLUSÃO ===================== -->
+  <div class="modal" id="modal-excluir" role="alertdialog" aria-modal="true"
+       aria-labelledby="modal-excluir-titulo" aria-describedby="modal-excluir-texto"
+       aria-hidden="true">
+    <div class="modal__fundo" data-fechar-modal></div>
+    <div class="modal__caixa">
+      <div class="modal__topo">
+        <h2 id="modal-excluir-titulo">Excluir item?</h2>
+        <button class="modal__fechar" type="button" data-fechar-modal aria-label="Fechar">✕</button>
+      </div>
+      <p class="modal__texto" id="modal-excluir-texto"></p>
+      <div class="modal__acoes">
+        <button class="btn btn--secundario btn--pilula" type="button" id="modal-excluir-cancelar"
+                data-fechar-modal>Cancelar</button>
+        <button class="btn btn--primario btn--pilula" type="button" id="modal-excluir-confirmar">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL: DESCARTAR ALTERAÇÕES ===================== -->
+  <div class="modal" id="modal-descartar" role="alertdialog" aria-modal="true"
+       aria-labelledby="modal-descartar-titulo" aria-describedby="modal-descartar-texto"
+       aria-hidden="true">
+    <div class="modal__fundo" data-descartar-continuar></div>
+    <div class="modal__caixa">
+      <div class="modal__topo">
+        <h2 id="modal-descartar-titulo">Descartar as alterações?</h2>
+        <button class="modal__fechar" type="button" data-descartar-continuar
+                aria-label="Continuar editando">✕</button>
+      </div>
+      <p class="modal__texto" id="modal-descartar-texto">
+        Você tem alterações que ainda não foram salvas.
+      </p>
+      <div class="modal__acoes">
+        <button class="btn btn--secundario btn--pilula" type="button" id="modal-descartar-continuar"
+                data-descartar-continuar>Continuar editando</button>
+        <button class="btn btn--primario btn--pilula" type="button" id="modal-descartar-confirmar">Descartar</button>
+      </div>
     </div>
   </div>
 

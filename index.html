@@ -34,14 +34,14 @@
         <a class="nav-menu__link" href="#ajude-doando">Ajude doando</a>
         <a class="nav-menu__link" href="#seja-voluntario">Seja voluntário</a>
         <a class="nav-menu__link" href="#quem-somos">Quem somos</a>
-        <a class="nav-menu__link nav-menu__link--admin" href="admin.html">Admin</a>
+        <a class="nav-menu__link nav-menu__link--admin" href="admin.html">Área da equipe</a>
       </nav>
 
       <div class="nav-acoes">
         <a class="btn-pix-nav" href="#doe-via-pix">
           Doar via PIX
         </a>
-        <a class="nav-admin" href="admin.html">Admin</a>
+        <a class="nav-admin" href="admin.html">Área da equipe</a>
       </div>
     </div>
   </header>
@@ -80,6 +80,10 @@
           </div>
           <button class="carrossel__seta carrossel__seta--anterior" type="button" aria-label="Foto anterior">‹</button>
           <button class="carrossel__seta carrossel__seta--proximo" type="button" aria-label="Próxima foto">›</button>
+          <button class="carrossel__pausa" type="button" aria-pressed="false">
+            <span class="carrossel__pausa-icone" aria-hidden="true">❚❚</span>
+            <span class="carrossel__pausa-texto">Pausar rotação</span>
+          </button>
           <div class="carrossel__pontos" role="tablist" aria-label="Selecionar foto">
             <button class="carrossel__ponto is-ativo" type="button" aria-label="Ir para foto 1"></button>
             <button class="carrossel__ponto" type="button" aria-label="Ir para foto 2"></button>
@@ -143,21 +147,21 @@
               <span class="passo__numero">1</span>
               <div>
                 <p class="passo__titulo">Preparo das sopas e marmitas</p>
-                <p class="passo__horario">Sexta · 14h às 16h</p>
+                <p class="passo__horario">Sexta · 14h às 17h</p>
               </div>
             </li>
             <li class="passo">
               <span class="passo__numero">2</span>
               <div>
                 <p class="passo__titulo">Montagem dos kits de higiene</p>
-                <p class="passo__horario">Sexta · 16h às 17h</p>
+                <p class="passo__horario">Sexta · 17h às 18h30</p>
               </div>
             </li>
             <li class="passo">
               <span class="passo__numero">3</span>
               <div>
                 <p class="passo__titulo">Distribuição</p>
-                <p class="passo__horario">Sexta · 17h às 19h</p>
+                <p class="passo__horario">Sexta · 19h às 21h30</p>
               </div>
             </li>
           </ol>
@@ -256,17 +260,23 @@
           <div class="itens-cabecalho">
             <div>
               <p class="rotulo-secao">Esta semana</p>
-              <h3 class="titulo-secao" style="margin-bottom:0;">O que está faltando</h3>
+              <h3 class="titulo-secao" style="margin-bottom:0;">Situação da lista</h3>
             </div>
-            <span class="itens-cabecalho__atualizado">Atualizado hoje</span>
+            <span class="itens-cabecalho__atualizado">Atualizado em 28/11/2026</span>
           </div>
+
+          <p class="itens-legenda">
+            <span class="badge-urgencia badge-urgencia--urgente">Urgente</span>: falta agora.
+            <span class="badge-urgencia badge-urgencia--necessario">Necessário</span>: ajuda bem-vinda.
+            <span class="badge-urgencia badge-urgencia--suficiente">Suficiente</span>: não precisa doar por enquanto.
+          </p>
 
           <div class="filtros" data-filtros role="group" aria-label="Filtrar itens por categoria">
             <button class="filtro is-ativo" type="button" data-categoria="Todos" aria-pressed="true">Todos</button>
             <button class="filtro" type="button" data-categoria="Alimentos" aria-pressed="false">Alimentos</button>
             <button class="filtro" type="button" data-categoria="Higiene" aria-pressed="false">Higiene</button>
             <button class="filtro" type="button" data-categoria="Roupas" aria-pressed="false">Roupas</button>
-            <button class="filtro" type="button" data-categoria="Insumos" aria-pressed="false">Insumos</button>
+            <button class="filtro" type="button" data-categoria="Embalagens e materiais" aria-pressed="false">Embalagens e materiais</button>
           </div>
 
           <div class="lista-itens" id="lista-itens">
@@ -306,47 +316,62 @@
           <form class="form" id="form-voluntario" novalidate>
             <h3>Quero ajudar</h3>
 
+            <p class="form__sucesso" id="vol-sucesso" role="status" aria-live="polite" hidden>
+              <span class="form__sucesso-icone" aria-hidden="true">✓</span>
+              Recebemos seus dados. A equipe vai te chamar!
+            </p>
+
             <div class="campo">
               <label for="vol-nome">Nome</label>
-              <input type="text" id="vol-nome" name="nome" placeholder="Seu nome completo" required autocomplete="name" />
+              <input type="text" id="vol-nome" name="nome" placeholder="Seu nome completo" required
+                     autocomplete="name" aria-describedby="vol-nome-erro" />
+              <p class="campo__erro" id="vol-nome-erro" role="alert" hidden></p>
             </div>
 
             <div class="campo">
               <label for="vol-whats">WhatsApp</label>
-              <input type="tel" id="vol-whats" name="whatsapp" placeholder="(16) 90000-0000" required autocomplete="tel" />
+              <input type="tel" id="vol-whats" name="whatsapp" placeholder="(16) 90000-0000" required
+                     autocomplete="tel" inputmode="numeric" aria-describedby="vol-whats-erro" />
+              <p class="campo__erro" id="vol-whats-erro" role="alert" hidden></p>
             </div>
 
             <div class="campo">
               <label for="vol-email">E-mail (opcional)</label>
-              <input type="email" id="vol-email" name="email" placeholder="voce@email.com" autocomplete="email" />
+              <input type="email" id="vol-email" name="email" placeholder="voce@email.com"
+                     autocomplete="email" aria-describedby="vol-email-erro" />
+              <p class="campo__erro" id="vol-email-erro" role="alert" hidden></p>
             </div>
 
-            <fieldset>
+            <fieldset aria-describedby="vol-horarios-ajuda vol-horarios-erro">
               <legend>Em qual horário você quer ajudar?</legend>
-              <p class="campo__ajuda">Escolha um ou mais. Cada cartão mostra o que acontece naquele horário.</p>
+              <p class="campo__ajuda" id="vol-horarios-ajuda">Escolha um ou mais horários.</p>
               <div class="horarios">
                 <label class="horario">
-                  <input type="checkbox" name="horario" value="14h-16h" />
-                  <span class="horario__periodo">Sexta · 14h às 16h</span>
-                  <span class="horario__titulo">Preparo das sopas e marmitas</span>
-                  <span class="horario__rotulo">O que acontece</span>
+                  <input type="checkbox" name="horario" value="14h-17h" />
+                  <span class="horario__topo">
+                    <span class="horario__titulo">Preparo das sopas e marmitas</span>
+                    <span class="horario__periodo">Sexta · 14h às 17h</span>
+                  </span>
                   <span class="horario__descricao">Lavar e cortar legumes, cozinhar a sopa e embalar as marmitas na cozinha.</span>
                 </label>
                 <label class="horario">
-                  <input type="checkbox" name="horario" value="16h-17h" />
-                  <span class="horario__periodo">Sexta · 16h às 17h</span>
-                  <span class="horario__titulo">Montagem dos kits de higiene</span>
-                  <span class="horario__rotulo">O que acontece</span>
+                  <input type="checkbox" name="horario" value="17h-18h30" />
+                  <span class="horario__topo">
+                    <span class="horario__titulo">Montagem dos kits de higiene</span>
+                    <span class="horario__periodo">Sexta · 17h às 18h30</span>
+                  </span>
                   <span class="horario__descricao">Separar sabonete, escova e pasta de dente e montar os kits na mesa.</span>
                 </label>
                 <label class="horario">
-                  <input type="checkbox" name="horario" value="17h-19h" />
-                  <span class="horario__periodo">Sexta · 17h às 19h</span>
-                  <span class="horario__titulo">Distribuição</span>
-                  <span class="horario__rotulo">O que acontece</span>
+                  <input type="checkbox" name="horario" value="19h-21h30" />
+                  <span class="horario__topo">
+                    <span class="horario__titulo">Distribuição</span>
+                    <span class="horario__periodo">Sexta · 19h às 21h30</span>
+                  </span>
                   <span class="horario__descricao">Servir sopas e marmitas, entregar os kits e organizar a fila de quem chega.</span>
                 </label>
               </div>
+              <p class="campo__erro campo__erro--grupo" id="vol-horarios-erro" role="alert" hidden></p>
             </fieldset>
 
             <button class="btn btn--primario" type="submit" style="width:100%;">ENVIAR</button>
@@ -454,10 +479,22 @@
         </div>
         <div>
           <h4>Contato</h4>
-          <ul>
-            <li>WhatsApp: (16) 90000-0000</li>
-            <li>Instagram: @paofraterno</li>
-            <li>E-mail: contato@paofraterno.org.br</li>
+          <ul class="rodape__contatos">
+            <li>
+              <a href="https://wa.me/5516900000000" target="_blank" rel="noopener">
+                WhatsApp: (16) 90000-0000
+              </a>
+            </li>
+            <li>
+              <a href="https://instagram.com/paofraterno" target="_blank" rel="noopener">
+                Instagram: @paofraterno
+              </a>
+            </li>
+            <li>
+              <a href="mailto:contato@paofraterno.org.br">
+                E-mail: contato@paofraterno.org.br
+              </a>
+            </li>
           </ul>
         </div>
         <div>

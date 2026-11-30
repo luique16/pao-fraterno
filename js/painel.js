@@ -24,7 +24,26 @@
   let proximoIdItem = Math.max(0, ...itens.map((i) => i.id)) + 1;
 
   // Estado do modal em edição.
-  let modalContexto = null; // { tipo: 'aviso'|'item', id: number|null }
+  let modalContexto = null; // { tipo: 'aviso'|'item', id: number|null, snapshot: string }
+
+  const modalAviso = document.getElementById('modal-aviso');
+  const formAviso = document.getElementById('form-aviso');
+  const modalItem = document.getElementById('modal-item');
+  const formItem = document.getElementById('form-item');
+  const modalExcluir = document.getElementById('modal-excluir');
+  const modalDescartar = document.getElementById('modal-descartar');
+
+  // Pilha de modais abertos e foco para retorno.
+  const pilhaModais = [];
+  let modalAtual = null;
+  let acaoExcluir = null;
+  let modalParaDescartar = null;
+
+  const AJUDA_URGENCIA = {
+    urgente: 'Está faltando agora. Ex.: acabou o arroz.',
+    necessario: 'Vamos precisar nas próximas semanas. Ex.: o estoque de legumes está baixo.',
+    suficiente: 'Não precisa doar por enquanto. Ex.: já temos o suficiente de macarrão.',
+  };
 
   /* ---------- Abas ---------- */
   function initAbas() {
@@ -102,16 +121,93 @@
     }).join('');
   }
 
-  /* ---------- Modal: aviso ---------- */
-  const modalAviso = document.getElementById('modal-aviso');
-  const formAviso = document.getElementById('form-aviso');
+  /* ---------- Datas e ajuda de urgência ---------- */
+  function dataDeHoje() {
+    return typeof formatarDataBR === 'function'
+      ? formatarDataBR(new Date())
+      : new Date().toLocaleDateString('pt-BR');
+  }
 
+  function marcarListaAtualizada() {
+    if (typeof LISTA_ATUALIZADA_EM !== 'undefined') {
+      LISTA_ATUALIZADA_EM = dataDeHoje();
+    }
+  }
+
+  function atualizarAjudaUrgencia() {
+    const select = document.getElementById('item-urgencia');
+    const ajuda = document.getElementById('item-urgencia-ajuda');
+    if (!select || !ajuda) return;
+    ajuda.textContent = AJUDA_URGENCIA[select.value] || '';
+  }
+
+  /* ---------- Validação dos campos ---------- */
+  function mostrarErroCampo(input, erro, mensagem) {
+    if (!input || !erro) return;
+    erro.textContent = mensagem;
+    erro.hidden = false;
+    input.setAttribute('aria-invalid', 'true');
+  }
+
+  function limparErroCampo(input, erro) {
+    if (!input || !erro) return;
+    erro.textContent = '';
+    erro.hidden = true;
+    input.removeAttribute('aria-invalid');
+  }
+
+  function camposAviso() {
+    return [
+      {
+        input: document.getElementById('aviso-titulo'),
+        erro: document.getElementById('aviso-titulo-erro'),
+        mensagem: 'Preencha o título.',
+      },
+      {
+        input: document.getElementById('aviso-conteudo'),
+        erro: document.getElementById('aviso-conteudo-erro'),
+        mensagem: 'Preencha o conteúdo do aviso.',
+      },
+    ];
+  }
+
+  function camposItem() {
+    return [
+      {
+        input: document.getElementById('item-nome'),
+        erro: document.getElementById('item-nome-erro'),
+        mensagem: 'Informe o nome do item.',
+      },
+    ];
+  }
+
+  function validarCampos(campos) {
+    let primeiroInvalido = null;
+    campos.forEach(({ input, erro, mensagem }) => {
+      if (!input) return;
+      if (!input.value.trim()) {
+        mostrarErroCampo(input, erro, mensagem);
+        primeiroInvalido = primeiroInvalido || input;
+      } else {
+        limparErroCampo(input, erro);
+      }
+    });
+    return primeiroInvalido;
+  }
+
+  function limparCampos(campos) {
+    campos.forEach(({ input, erro }) => limparErroCampo(input, erro));
+  }
+
+  /* ---------- Modal: aviso ---------- */
   function abrirModalAviso(id) {
-    modalContexto = { tipo: 'aviso', id: id ?? null };
+    modalContexto = { tipo: 'aviso', id: id ?? null, snapshot: '' };
     const titulo = document.getElementById('modal-aviso-titulo');
     const inputTitulo = document.getElementById('aviso-titulo');
     const inputData = document.getElementById('aviso-data');
     const inputConteudo = document.getElementById('aviso-conteudo');
+
+    limparCampos(camposAviso());
 
     if (id != null) {
       const aviso = avisos.find((a) => a.id === id);
@@ -122,18 +218,27 @@
     } else {
       titulo.textContent = 'Novo aviso';
       formAviso.reset();
+      inputData.value = dataDeHoje();
     }
+
+    modalContexto.snapshot = serializar(formAviso);
     abrirModal(modalAviso);
   }
 
   function salvarAviso(e) {
     e.preventDefault();
+    const inputData = document.getElementById('aviso-data');
+    const primeiroInvalido = validarCampos(camposAviso());
+    if (primeiroInvalido) {
+      primeiroInvalido.focus();
+      return;
+    }
+
     const dados = {
       titulo: document.getElementById('aviso-titulo').value.trim(),
-      data: document.getElementById('aviso-data').value.trim() || 'Esta semana',
+      data: inputData.value.trim() || dataDeHoje(),
       conteudo: document.getElementById('aviso-conteudo').value.trim(),
     };
-    if (!dados.titulo || !dados.conteudo) return;
 
     if (modalContexto.id != null) {
       const aviso = avisos.find((a) => a.id === modalContexto.id);
@@ -145,22 +250,15 @@
     fecharModal(modalAviso);
   }
 
-  function excluirAviso(id) {
-    if (!confirm('Excluir este aviso? Esta ação não pode ser desfeita.')) return;
-    avisos = avisos.filter((a) => a.id !== id);
-    renderAvisos();
-  }
-
   /* ---------- Modal: item ---------- */
-  const modalItem = document.getElementById('modal-item');
-  const formItem = document.getElementById('form-item');
-
   function abrirModalItem(id) {
-    modalContexto = { tipo: 'item', id: id ?? null };
+    modalContexto = { tipo: 'item', id: id ?? null, snapshot: '' };
     const titulo = document.getElementById('modal-item-titulo');
     const inputNome = document.getElementById('item-nome');
     const inputCategoria = document.getElementById('item-categoria');
     const inputUrgencia = document.getElementById('item-urgencia');
+
+    limparCampos(camposItem());
 
     if (id != null) {
       const item = itens.find((i) => i.id === id);
@@ -172,17 +270,25 @@
       titulo.textContent = 'Novo item';
       formItem.reset();
     }
+
+    atualizarAjudaUrgencia();
+    modalContexto.snapshot = serializar(formItem);
     abrirModal(modalItem);
   }
 
   function salvarItem(e) {
     e.preventDefault();
+    const primeiroInvalido = validarCampos(camposItem());
+    if (primeiroInvalido) {
+      primeiroInvalido.focus();
+      return;
+    }
+
     const dados = {
       nome: document.getElementById('item-nome').value.trim(),
       categoria: document.getElementById('item-categoria').value,
       urgencia: document.getElementById('item-urgencia').value,
     };
-    if (!dados.nome) return;
 
     if (modalContexto.id != null) {
       const item = itens.find((i) => i.id === modalContexto.id);
@@ -190,49 +296,188 @@
     } else {
       itens.push({ id: proximoIdItem++, ...dados });
     }
+    marcarListaAtualizada();
     renderItens();
     fecharModal(modalItem);
   }
 
-  function excluirItem(id) {
-    if (!confirm('Excluir este item? Esta ação não pode ser desfeita.')) return;
-    itens = itens.filter((i) => i.id !== id);
-    renderItens();
+  /* ---------- Confirmação de exclusão ---------- */
+  function abrirConfirmacaoExclusao(tipo, id) {
+    const titulo = document.getElementById('modal-excluir-titulo');
+    const texto = document.getElementById('modal-excluir-texto');
+    if (!titulo || !texto) return;
+
+    if (tipo === 'aviso') {
+      const aviso = avisos.find((a) => a.id === id);
+      if (!aviso) return;
+      titulo.textContent = 'Excluir aviso?';
+      texto.textContent = `“${aviso.titulo}” será removido do site.`;
+      acaoExcluir = () => {
+        avisos = avisos.filter((a) => a.id !== id);
+        renderAvisos();
+      };
+    } else {
+      const item = itens.find((i) => i.id === id);
+      if (!item) return;
+      titulo.textContent = 'Excluir item?';
+      texto.textContent = `“${item.nome}” será removido do site.`;
+      acaoExcluir = () => {
+        itens = itens.filter((i) => i.id !== id);
+        marcarListaAtualizada();
+        renderItens();
+      };
+    }
+
+    abrirModal(modalExcluir, '#modal-excluir-cancelar');
+  }
+
+  function confirmarExclusao() {
+    if (!acaoExcluir) return;
+    const acao = acaoExcluir;
+    acaoExcluir = null;
+    acao();
+    fecharModal(modalExcluir);
   }
 
   /* ---------- Modal: utilitários ---------- */
-  let elementoFoco = null;
+  function serializar(form) {
+    return Array.from(form.querySelectorAll('input, textarea, select'))
+      .map((el) => `${el.id || el.name}=${el.type === 'checkbox' ? el.checked : el.value}`)
+      .join('|');
+  }
 
-  function abrirModal(modal) {
-    elementoFoco = document.activeElement;
+  function temAlteracoes(form) {
+    return Boolean(modalContexto) && modalContexto.snapshot !== serializar(form);
+  }
+
+  function focaveisDoModal(modal) {
+    return Array.from(
+      modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+    ).filter((el) => !el.disabled && el.offsetParent !== null);
+  }
+
+  function definirFundoInerte(ativo) {
+    document.querySelectorAll('main, header').forEach((el) => {
+      if (ativo) el.setAttribute('inert', '');
+      else el.removeAttribute('inert');
+    });
+  }
+
+  function abrirModal(modal, seletorFoco) {
+    const anterior = pilhaModais[pilhaModais.length - 1];
+    if (anterior) anterior.modal.setAttribute('inert', '');
+    else definirFundoInerte(true);
+
+    pilhaModais.push({ modal, foco: document.activeElement });
+    modalAtual = modal;
     modal.classList.add('is-aberto');
     modal.setAttribute('aria-hidden', 'false');
-    const primeiroCampo = modal.querySelector('input, textarea, select');
-    if (primeiroCampo) primeiroCampo.focus();
-    document.addEventListener('keydown', aoPressionarEsc);
+    modal.removeAttribute('inert');
+
+    const alvo =
+      (seletorFoco && modal.querySelector(seletorFoco)) ||
+      modal.querySelector('input, textarea, select') ||
+      focaveisDoModal(modal)[0];
+
+    if (alvo) alvo.focus();
   }
 
   function fecharModal(modal) {
-    modal.classList.remove('is-aberto');
-    modal.setAttribute('aria-hidden', 'true');
-    document.removeEventListener('keydown', aoPressionarEsc);
-    if (elementoFoco) elementoFoco.focus();
+    const indice = pilhaModais.findIndex((item) => item.modal === modal);
+    if (indice === -1) return;
+
+    const item = pilhaModais.pop();
+    item.modal.classList.remove('is-aberto');
+    item.modal.setAttribute('aria-hidden', 'true');
+    item.modal.removeAttribute('inert');
+
+    const anterior = pilhaModais[pilhaModais.length - 1];
+    if (anterior) {
+      anterior.modal.removeAttribute('inert');
+      modalAtual = anterior.modal;
+    } else {
+      definirFundoInerte(false);
+      modalAtual = null;
+    }
+
+    if (item.foco && item.foco.isConnected) item.foco.focus();
   }
 
-  function aoPressionarEsc(e) {
+  function solicitarFechamento(modal) {
+    if (!modal) return;
+
+    if (modal === modalDescartar) {
+      modalParaDescartar = null;
+      fecharModal(modalDescartar);
+      return;
+    }
+
+    if (modal === modalExcluir) {
+      acaoExcluir = null;
+      fecharModal(modalExcluir);
+      return;
+    }
+
+    const form = modal === modalAviso ? formAviso : modal === modalItem ? formItem : null;
+    if (form && temAlteracoes(form)) {
+      modalParaDescartar = modal;
+      abrirModal(modalDescartar, '#modal-descartar-continuar');
+      return;
+    }
+
+    fecharModal(modal);
+  }
+
+  function confirmarDescarte() {
+    const pendente = modalParaDescartar;
+    modalParaDescartar = null;
+    fecharModal(modalDescartar);
+    if (pendente) fecharModal(pendente);
+  }
+
+  function aoPressionarTecla(e) {
+    if (!modalAtual) return;
+
     if (e.key === 'Escape') {
-      document.querySelectorAll('.modal.is-aberto').forEach(fecharModal);
+      e.preventDefault();
+      solicitarFechamento(modalAtual);
+      return;
+    }
+
+    if (e.key !== 'Tab') return;
+
+    const focaveis = focaveisDoModal(modalAtual);
+    if (!focaveis.length) {
+      e.preventDefault();
+      return;
+    }
+
+    const primeiro = focaveis[0];
+    const ultimo = focaveis[focaveis.length - 1];
+
+    if (!modalAtual.contains(document.activeElement)) {
+      e.preventDefault();
+      primeiro.focus();
+      return;
+    }
+
+    if (e.shiftKey && document.activeElement === primeiro) {
+      e.preventDefault();
+      ultimo.focus();
+    } else if (!e.shiftKey && document.activeElement === ultimo) {
+      e.preventDefault();
+      primeiro.focus();
     }
   }
 
   /* ---------- Sair ---------- */
   function initSair() {
-    const btnSair = document.getElementById('btn-sair');
-    if (!btnSair) return;
-    btnSair.addEventListener('click', (e) => {
-      e.preventDefault();
-      PaoFraternoAuth.logout();
-      window.location.replace('admin.html');
+    document.querySelectorAll('[data-sair]').forEach((btnSair) => {
+      btnSair.addEventListener('click', (e) => {
+        e.preventDefault();
+        PaoFraternoAuth.logout();
+        window.location.replace('admin.html');
+      });
     });
   }
 
@@ -246,9 +491,9 @@
     document.addEventListener('click', (e) => {
       const alvo = e.target;
       if (alvo.dataset.editarAviso) abrirModalAviso(Number(alvo.dataset.editarAviso));
-      if (alvo.dataset.excluirAviso) excluirAviso(Number(alvo.dataset.excluirAviso));
+      if (alvo.dataset.excluirAviso) abrirConfirmacaoExclusao('aviso', Number(alvo.dataset.excluirAviso));
       if (alvo.dataset.editarItem) abrirModalItem(Number(alvo.dataset.editarItem));
-      if (alvo.dataset.excluirItem) excluirItem(Number(alvo.dataset.excluirItem));
+      if (alvo.dataset.excluirItem) abrirConfirmacaoExclusao('item', Number(alvo.dataset.excluirItem));
     });
 
     formAviso && formAviso.addEventListener('submit', salvarAviso);
@@ -257,9 +502,35 @@
     document.querySelectorAll('[data-fechar-modal]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const modal = btn.closest('.modal');
-        if (modal) fecharModal(modal);
+        if (modal) solicitarFechamento(modal);
       });
     });
+
+    document.querySelectorAll('[data-descartar-continuar]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modalParaDescartar = null;
+        fecharModal(modalDescartar);
+      });
+    });
+
+    const btnConfirmarExclusao = document.getElementById('modal-excluir-confirmar');
+    btnConfirmarExclusao && btnConfirmarExclusao.addEventListener('click', confirmarExclusao);
+
+    const btnConfirmarDescarte = document.getElementById('modal-descartar-confirmar');
+    btnConfirmarDescarte && btnConfirmarDescarte.addEventListener('click', confirmarDescarte);
+
+    [
+      ...camposAviso(),
+      ...camposItem(),
+    ].forEach(({ input, erro }) => {
+      if (!input) return;
+      input.addEventListener('input', () => limparErroCampo(input, erro));
+    });
+
+    const selectUrgencia = document.getElementById('item-urgencia');
+    selectUrgencia && selectUrgencia.addEventListener('change', atualizarAjudaUrgencia);
+
+    document.addEventListener('keydown', aoPressionarTecla);
   }
 
   /* ---------- Helper: escapar HTML ---------- */
@@ -274,9 +545,32 @@
     const toggle = document.querySelector('.nav-toggle');
     const menu = document.getElementById('nav-menu');
     if (!toggle || !menu) return;
+
+    const fechar = () => {
+      menu.classList.remove('is-aberto');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Abrir menu');
+    };
+
     toggle.addEventListener('click', () => {
       const aberto = menu.classList.toggle('is-aberto');
       toggle.setAttribute('aria-expanded', String(aberto));
+      toggle.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
+    });
+
+    menu.querySelectorAll('a').forEach((link) =>
+      link.addEventListener('click', fechar)
+    );
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('is-aberto') && !modalAtual) {
+        fechar();
+        toggle.focus();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900) fechar();
     });
   }
 
@@ -286,6 +580,7 @@
     initEventos();
     initSair();
     initMenuMobile();
+    atualizarAjudaUrgencia();
     renderAvisos();
     renderItens();
   });

@@ -1,5 +1,5 @@
 /* =========================================================
-   Pão Fraterno — Estilos do Admin (admin.html)
+   Pão Fraterno — Estilos da Área da equipe (admin.html)
    ========================================================= */
 
 /* O admin usa fundo branco atrás das tabelas */
@@ -86,6 +86,53 @@ body.admin {
 .login-cartao .campo input:focus {
   border-color: var(--cor-bordo);
   box-shadow: 0 0 0 3px rgba(158, 27, 34, 0.12);
+}
+.campo-senha {
+  position: relative;
+}
+.login-cartao .campo-senha input {
+  padding-right: 56px;
+}
+.campo-senha__toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--cor-texto-suave);
+  transition: background var(--transicao), color var(--transicao);
+}
+.campo-senha__toggle:hover {
+  background: var(--cor-creme);
+  color: var(--cor-marrom);
+}
+.caps-aviso {
+  color: var(--urg-necessario-fg);
+  background: var(--urg-necessario-bg);
+  border-radius: var(--raio-pequeno);
+  padding: 8px 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.caps-aviso[hidden] {
+  display: none;
+}
+.login-ajuda {
+  margin-top: 20px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--cor-texto-suave);
+}
+.login-ajuda a {
+  color: var(--cor-bordo);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .login-cartao form .btn {
   margin-top: 10px;
@@ -287,12 +334,17 @@ body.admin {
 .modal__fechar:hover { background: var(--cor-creme); }
 .modal__acoes {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 12px;
   margin-top: 28px;
 }
+.modal__texto {
+  color: var(--cor-texto-suave);
+  line-height: 1.55;
+}
 
-/* ---------- Responsivo do Admin ---------- */
+/* ---------- Responsivo da Área da equipe ---------- */
 @media (max-width: 760px) {
   /* Tabela vira cartões empilhados */
   .tabela thead { display: none; }

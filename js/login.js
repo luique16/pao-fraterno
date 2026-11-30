@@ -42,18 +42,68 @@
     });
   }
 
+  function initSenha() {
+    const senha = document.getElementById('login-senha');
+    const botao = document.getElementById('btn-mostrar-senha');
+    const caps = document.getElementById('caps-aviso');
+    if (!senha || !botao) return;
+
+    botao.addEventListener('click', () => {
+      const visivel = senha.type === 'text';
+      senha.type = visivel ? 'password' : 'text';
+      botao.setAttribute('aria-pressed', String(!visivel));
+      botao.setAttribute('aria-label', visivel ? 'Mostrar senha' : 'Ocultar senha');
+      senha.focus();
+    });
+
+    function atualizarCaps(e) {
+      if (!caps || typeof e.getModifierState !== 'function') return;
+      caps.hidden = !e.getModifierState('CapsLock');
+    }
+
+    senha.addEventListener('keydown', atualizarCaps);
+    senha.addEventListener('keyup', atualizarCaps);
+    senha.addEventListener('blur', () => {
+      if (caps) caps.hidden = true;
+    });
+  }
+
   function initMenuMobile() {
     const toggle = document.querySelector('.nav-toggle');
     const menu = document.getElementById('nav-menu');
     if (!toggle || !menu) return;
+
+    const fechar = () => {
+      menu.classList.remove('is-aberto');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Abrir menu');
+    };
+
     toggle.addEventListener('click', () => {
       const aberto = menu.classList.toggle('is-aberto');
       toggle.setAttribute('aria-expanded', String(aberto));
+      toggle.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu');
+    });
+
+    menu.querySelectorAll('a').forEach((link) =>
+      link.addEventListener('click', fechar)
+    );
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('is-aberto')) {
+        fechar();
+        toggle.focus();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900) fechar();
     });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
     initLogin();
+    initSenha();
     initMenuMobile();
   });
 })();

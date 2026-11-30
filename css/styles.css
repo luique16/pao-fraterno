@@ -231,6 +231,62 @@ button {
   color: var(--cor-texto-suave);
   margin-top: 6px;
 }
+.campo__erro {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--urg-urgente-fg);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  margin-top: 6px;
+}
+.campo__erro::before {
+  content: "⚠";
+  flex-shrink: 0;
+  line-height: 1.4;
+}
+.campo__erro[hidden] {
+  display: none;
+}
+.campo input[aria-invalid="true"],
+.campo textarea[aria-invalid="true"],
+.campo select[aria-invalid="true"] {
+  border-color: var(--urg-urgente-fg);
+}
+.campo input[aria-invalid="true"]:focus,
+.campo textarea[aria-invalid="true"]:focus,
+.campo select[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(158, 27, 34, 0.12);
+}
+.horarios.is-invalido .horario {
+  border-color: var(--urg-urgente-fg);
+}
+.form__sucesso {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--urg-suficiente-bg);
+  color: var(--urg-suficiente-fg);
+  border: 1.5px solid var(--urg-suficiente-fg);
+  border-radius: var(--raio-pequeno);
+  padding: 14px 18px;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+.form__sucesso[hidden] {
+  display: none;
+}
+.form__sucesso-icone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--urg-suficiente-fg);
+  color: var(--cor-branco);
+  font-size: 0.875rem;
+}
 fieldset {
   border: none;
   padding: 0;
@@ -296,6 +352,16 @@ fieldset legend {
   border-color: var(--cor-bege);
 }
 
+.nav-secao {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-bege);
+}
+.nav-menu__link--mobile {
+  display: none;
+}
 .nav-acoes {
   margin-left: auto;
   display: flex;
@@ -393,8 +459,20 @@ fieldset legend {
   font-size: 0.9375rem;
   margin-bottom: 8px;
 }
+.rodape a {
+  transition: color var(--transicao);
+}
 .rodape a:hover {
   color: var(--cor-bege);
+}
+.rodape__contatos a {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+}
+.rodape__contatos a:hover,
+.rodape__contatos a:focus-visible {
+  text-decoration-color: currentColor;
 }
 .rodape__creditos {
   margin-top: 40px;
@@ -464,11 +542,15 @@ fieldset legend {
     background: var(--cor-marrom);
     border-top: 1px solid rgba(251, 244, 232, 0.12);
     transform: translateY(-120%);
-    transition: transform 0.25s ease;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.25s ease, visibility 0.25s ease;
     box-shadow: var(--sombra-forte);
   }
   .nav-menu.is-aberto {
     transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
   }
   .nav-menu__link {
     width: 100%;
@@ -480,14 +562,20 @@ fieldset legend {
     border-color: rgba(251, 244, 232, 0.1);
   }
 
+  .nav-secao {
+    display: none;
+  }
   .nav-acoes {
-    gap: 12px;
+    display: none;
+  }
+  .nav-menu__link--mobile {
+    display: block;
   }
   .btn-pix-nav {
     display: none; /* No mobile, o PIX fica dentro da seção Ajude doando */
   }
   .nav-admin {
-    display: none; /* Admin aparece dentro do menu no mobile */
+    display: none; /* Área da equipe aparece dentro do menu no mobile */
   }
   .nav-menu .nav-menu__link--admin {
     display: block;
@@ -510,7 +598,7 @@ fieldset legend {
 }
 
 @media (min-width: 901px) {
-  /* No desktop o item Admin fica na barra de ações, não no menu */
+  /* No desktop o item Área da equipe fica na barra de ações, não no menu */
   .nav-menu__link--admin {
     display: none;
   }
@@ -519,6 +607,14 @@ fieldset legend {
 @media (max-width: 520px) {
   .rodape__grade {
     grid-template-columns: 1fr;
+  }
+  .logo {
+    gap: 8px;
+    font-size: 1rem;
+  }
+  .logo__marca {
+    width: 44px;
+    height: 44px;
   }
   .btn-pix-nav {
     padding: 8px 16px;

@@ -6,7 +6,7 @@
    O estado de sessão precisa sobreviver ao redirecionamento
    entre as duas páginas. Tentamos, em ordem:
      1) sessionStorage (ideal: cai ao fechar a aba)
-     2) localStorage  (reserva p/ contextos onde sessionStorage
+     2) localStorage  (reserva para contextos onde sessionStorage
         é bloqueado, como algumas aberturas via file://)
    Tudo encapsulado em try/catch para nunca quebrar o fluxo.
    ========================================================= */
